@@ -3,6 +3,7 @@
 ## 2.1.3 - 2026-12-10 - Access token renewal
 - Retry a request once with a new access token when the Data or Admin API answers 401, as a cached token can be revoked before it expires. A refused refresh token is still reported once and never retried.
 - Renew the access token five minutes before it expires instead of one.
+- Update the lockfile to `hono` 4.13.24, `@hono/node-server` 2.1.11 and `cross-spawn` 7.1.2, which fix the advisories GHSA-ghv9-86vm-4v8m, GHSA-jpvv-r467-5p4w and GHSA-4m76-xfj5-7975 among others. `npm audit --omit=dev` reports no vulnerability again.
 
 ## 2.1.2 - 2026-11-08 - Maintainer metadata update
 - List the getmcpads team as maintainer in `package.json`, the README and `SOURCE_SYNC.md`.
