@@ -1,21 +1,26 @@
 # Source synchronization
 
-Reviewed on 2026-10-23 against getmcpads source revision `3e1c2c8`. The previous review used `41cc1ca`.
+Reviewed on 2026-12-10 against getmcpads source revision `c1b22d03`. The previous review used `3e1c2c8`.
 
-## Synchronized
+## Synchronized in 2.1.3
 
-- The handling of a refused refresh token (commit `210e1f6`, the only change to the gateway's GA4 source since `41cc1ca`). The gateway marks the connection expired and asks the person to reconnect. This server has no stored connection, so it remembers the refusal for the life of the process, answers every later call with one re-authorization message naming `GA4_REFRESH_TOKEN`, and sends no further token request. As in the gateway, only `invalid_grant` and `admin_policy_enforced` are treated as final. `invalid_client` and `unauthorized_client` stay ordinary errors.
+- The provider-facing part of the token cache, from commits `9e0174f9`, `45e0b296` and the merge `41cd74fe`: renewal five minutes before expiry, and one retry with a new access token when the Data or Admin API answers 401. A refusal from the token endpoint is never retried. This server already kept one access token per process, shared by every tool, so the gateway's cross-request cache keyed by a hash of the client and refresh token is not needed here.
 
 ## Reviewed and not synchronized
 
-- Commit `210e1f6` also adds a second OAuth client per connection and its storage. Both are hosted connection management. This server uses the one client given in `GA4_CLIENT_ID`.
+- Commit `76afe7b3` migrates the gateway to Zod 4, including two-argument `z.record` schemas. This server moved to Zod 4 in 2.1.1 and already uses them.
+- No other change touched the gateway's GA4 source between `3e1c2c8` and `c1b22d03`.
 
-## Differences from the gateway
+## Kept standalone
 
 - **Property allowlist.** The gateway receives the selected properties from its database. This server reads them from the optional `GA4_PROPERTY_IDS`.
-- **Tool catalog.** The 27 read tools match the gateway's GA4 inventory at `3e1c2c8`. No write tool exists here or in the gateway.
+- **Refused refresh token.** This server has no stored connection, so it remembers an `invalid_grant` or `admin_policy_enforced` refusal for the life of the process and answers every later call with one re-authorization message naming `GA4_REFRESH_TOKEN`. `invalid_client` and `unauthorized_client` stay ordinary errors.
+- **Tool catalog.** The 27 read tools match the gateway's GA4 inventory at `c1b22d03`. No write tool exists here or in the gateway.
+- **Privacy.** The redaction of personal identifiers, outbound host limits and redirect refusal are retained.
 
-The public server remains self-contained. Hosted billing, workspaces, account-selection storage, creative galleries, alerts, Google Sheets exports, client memory, Launcher files and MCP Apps UI are outside this synchronization. Existing standalone protections, including the redaction of personal identifiers, are retained.
+## Hosted only
+
+Hosted billing, workspaces, account-selection storage, a second OAuth client per connection, creative galleries, alerts, Google Sheets exports, dashboards, client memory, Launcher files and MCP Apps UI are outside this synchronization.
 
 Validation uses synthetic data and a mocked `fetch`. The generated server-card.json is the source of truth for this revision's tool schemas.
 

@@ -29,15 +29,16 @@ Run locally with your own platform credentials and a client that supports stdio 
 ## What's new
 
 <!-- release-history:start -->
-**[v2.1.2: Maintainer metadata update](https://github.com/get-mcp-ads/google-analytics-mcp-server/releases/tag/v2.1.2) · November 8, 2026**
+**[v2.1.3: Access token renewal](https://github.com/get-mcp-ads/google-analytics-mcp-server/releases/tag/v2.1.3) · December 10, 2026**
 
-- List the getmcpads team as maintainer in `package.json`, the README and `SOURCE_SYNC.md`.
-- No change to tools, parameters, descriptions or runtime behaviour.
+- Retry a request once with a new access token when the Data or Admin API answers 401, as a cached token can be revoked before it expires. A refused refresh token is still reported once and never retried.
+- Renew the access token five minutes before it expires instead of one.
 
 **Earlier releases**
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| 2.1.2 | November 8, 2026 | Maintainer metadata update |
 | 2.1.1 | October 26, 2026 | Zod 4 security update |
 | 2.1.0 | October 23, 2026 | Property allowlist and revoked-token handling |
 | 2.0.1 | September 23, 2026 | Public repository restored |
@@ -63,7 +64,7 @@ This release makes no breaking change to the configuration. One change is announ
 This is a GitHub source release. npm and MCP Registry versions are published separately. The commands below select this exact version; unpinned `npx` examples later in this document select the version currently available on npm.
 
 ```bash
-git clone --branch v2.1.2 --depth 1 https://github.com/get-mcp-ads/google-analytics-mcp-server.git
+git clone --branch v2.1.3 --depth 1 https://github.com/get-mcp-ads/google-analytics-mcp-server.git
 cd google-analytics-mcp-server
 npm ci
 npm run build
@@ -300,6 +301,8 @@ Every tool is listed below. See [server-card.json](server-card.json) for complet
 ## Security
 
 - **The client secret and refresh token are never logged**, at any log level, or written to disk.
+- **The access token is cached in memory** until five minutes before expiry. When Google answers
+  401 to a request, the cached token is dropped and the request is sent once more with a new one.
 - **A revoked refresh token is reported once.** When Google answers `invalid_grant`, every
   later call returns the same message with the steps to authorize again, and the server stops
   asking Google for a token until it restarts.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.3 - 2026-12-10 - Access token renewal
+- Retry a request once with a new access token when the Data or Admin API answers 401, as a cached token can be revoked before it expires. A refused refresh token is still reported once and never retried.
+- Renew the access token five minutes before it expires instead of one.
+
 ## 2.1.2 - 2026-11-08 - Maintainer metadata update
 - List the getmcpads team as maintainer in `package.json`, the README and `SOURCE_SYNC.md`.
 - No change to tools, parameters, descriptions or runtime behaviour.
