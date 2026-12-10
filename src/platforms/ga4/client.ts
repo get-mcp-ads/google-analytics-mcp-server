@@ -99,7 +99,24 @@ export class GA4Client {
   // PRIVATE METHODS
   // ============================================
 
+  /**
+   * Send one request, and once more with a fresh access token when Google
+   * answers 401. A cached token can be revoked before it expires. A refusal
+   * from the token endpoint itself is a different error class and is never
+   * retried, so a revoked refresh token still reaches the re-authorization
+   * message.
+   */
   private async request<T>(url: string, options: RequestInit = {}): Promise<T> {
+    try {
+      return await this.requestOnce<T>(url, options);
+    } catch (error) {
+      if (!(error instanceof GA4ApiException) || error.code !== 401) throw error;
+      this.tokenSource.invalidate();
+      return this.requestOnce<T>(url, options);
+    }
+  }
+
+  private async requestOnce<T>(url: string, options: RequestInit = {}): Promise<T> {
     // Checked before a token is even requested: a refused property costs nothing.
     assertResourceAllowed(this.allowedPropertyIds, url);
     const accessToken = await this.tokenSource.getAccessToken();
