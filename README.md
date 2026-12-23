@@ -2,6 +2,8 @@
 
 # Google Analytics 4 MCP server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-get-mcp-ads-google-analytics-mcp-server-9bfb55cb/badge.svg)](https://www.tensorblock.co/mcp/servers/github-get-mcp-ads-google-analytics-mcp-server-9bfb55cb)
+
 ### Understand what happens after the click.
 
 Explore traffic, conversions, funnels and property configuration through a read-only MCP server.
